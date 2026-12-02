@@ -1,5 +1,5 @@
 // Pulls BluJ TCG listings from eBay, sorts them into zones, and writes dist/index.html + dist/catalog.json.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const ID = process.env.EBAY_CLIENT_ID;
 const SECRET = process.env.EBAY_CLIENT_SECRET;
@@ -121,3 +121,8 @@ if (!template.includes(MARK)) throw new Error('Catalog marker missing from index
 await mkdir('dist', { recursive: true });
 await writeFile('dist/index.html', template.replace(MARK, json.replace(/<\//g, '<\\/')));
 await writeFile('dist/catalog.json', json);
+// Site icons and install manifest. A missing file is reported but never blocks the update.
+for (const f of ['favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']) {
+  try { await copyFile(new URL(`./${f}`, import.meta.url), `dist/${f}`); }
+  catch { console.log(`WARNING: ${f} is missing from the repo, so it was not published.`); }
+}
